@@ -1,0 +1,779 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>StartWise — UK Startup Cost Minimiser</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700;900&family=DM+Mono:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0a0a08;--surface:#141410;--card:#1c1c18;--border:#2a2a24;--gold:#d4a843;--gold-light:#f0c96a;--green:#4ade80;--red:#f87171;--text:#e8e4d8;--muted:#c4c0b4}
+*{margin:0;padding:0;box-sizing:border-box}
+body{background:var(--bg);color:var(--text);font-family:'DM Mono',monospace;min-height:100vh;overflow-x:hidden}
+header{border-bottom:1px solid var(--border);padding:20px 40px;display:flex;justify-content:space-between;align-items:center}
+.logo{font-family:'Playfair Display',serif;font-size:1.5rem;font-weight:900;color:var(--gold)}.logo span{color:var(--text)}
+.badge{font-size:.6rem;letter-spacing:.15em;text-transform:uppercase;background:var(--border);padding:4px 10px;border-radius:2px;color:var(--muted)}
+.hero{text-align:center;padding:60px 40px 40px;border-bottom:1px solid var(--border)}
+.hero-eye{font-size:.65rem;letter-spacing:.25em;text-transform:uppercase;color:var(--gold);margin-bottom:16px}
+.hero h1{font-family:'Playfair Display',serif;font-size:clamp(2rem,5vw,4rem);font-weight:900;line-height:1.08;margin-bottom:16px}
+.hero h1 em{font-style:italic;color:var(--gold-light)}
+.hero p{font-size:.85rem;color:var(--muted);max-width:480px;margin:0 auto 28px;line-height:1.8}
+.ticker{display:inline-flex;align-items:center;gap:12px;background:var(--card);border:1px solid var(--border);padding:10px 20px;border-radius:4px;font-size:.8rem}
+.ticker-amount{font-size:1.3rem;color:var(--green);font-family:'Playfair Display',serif}
+.layout{display:grid;grid-template-columns:300px 1fr;min-height:calc(100vh - 260px)}
+.sidebar{border-right:1px solid var(--border);padding:28px 20px;overflow-y:auto}
+.sidebar-label{font-size:.6rem;letter-spacing:.2em;text-transform:uppercase;color:var(--muted);margin-bottom:12px}
+.cat-btn{width:100%;text-align:left;padding:10px 14px;background:none;border:1px solid transparent;border-radius:3px;color:var(--muted);font-family:'DM Mono',monospace;font-size:.75rem;cursor:pointer;transition:all .2s;display:flex;justify-content:space-between;align-items:center;margin-bottom:3px}
+.cat-btn:hover,.cat-btn.active{background:var(--card);border-color:var(--gold);color:var(--gold-light)}
+.cat-count{font-size:.6rem;background:var(--border);padding:2px 7px;border-radius:10px}
+.sb-section{margin-top:28px;padding-top:20px;border-top:1px solid var(--border)}
+.grant-box{background:var(--card);border:1px solid var(--border);border-radius:4px;padding:14px;margin-top:12px}
+.grant-box h4{font-family:'Playfair Display',serif;font-size:.85rem;color:var(--gold);margin-bottom:10px}
+.sel-field,.inp-field{width:100%;background:var(--bg);border:1px solid var(--border);color:var(--text);font-family:'DM Mono',monospace;font-size:.7rem;padding:7px 10px;border-radius:2px;margin-bottom:6px;outline:none;transition:border-color .2s}
+.sel-field:focus,.inp-field:focus{border-color:var(--gold)}
+.sel-field option{background:var(--surface)}
+.btn-primary{width:100%;background:var(--gold);color:#0a0a08;border:none;font-family:'DM Mono',monospace;font-size:.7rem;font-weight:500;padding:9px;cursor:pointer;letter-spacing:.1em;text-transform:uppercase;transition:background .2s;border-radius:2px}
+.btn-primary:hover{background:var(--gold-light)}
+.grant-res{margin-top:10px;font-size:.7rem}
+.gr-item{padding:8px 10px;background:var(--bg);border:1px solid var(--border);border-radius:2px;margin-bottom:5px;display:flex;justify-content:space-between;align-items:center}
+.gr-name{color:var(--text)}.gr-amt{color:var(--gold);font-weight:500}
+.content{padding:28px 36px;overflow-y:auto}
+.tab-nav{display:flex;border-bottom:1px solid var(--border);margin-bottom:28px;flex-wrap:wrap}
+.tab-btn{padding:10px 18px;background:none;border:none;border-bottom:2px solid transparent;color:var(--muted);font-family:'DM Mono',monospace;font-size:.7rem;cursor:pointer;letter-spacing:.08em;text-transform:uppercase;transition:all .2s;margin-bottom:-1px}
+.tab-btn:hover{color:var(--text)}.tab-btn.active{color:var(--gold);border-bottom-color:var(--gold)}
+.tab-panel{display:none}.tab-panel.active{display:block}
+.ch{display:flex;justify-content:space-between;align-items:center;margin-bottom:24px}
+.ch-title{font-family:'Playfair Display',serif;font-size:1.3rem}
+.ts-label{font-size:.6rem;color:var(--muted);text-transform:uppercase;letter-spacing:.1em;text-align:right}
+.ts-val{font-size:1.3rem;color:var(--green);font-family:'Playfair Display',serif;text-align:right}
+.tools-grid{display:grid;gap:14px}
+.tool-card{background:var(--card);border:1px solid var(--border);border-radius:4px;padding:18px 20px;display:grid;grid-template-columns:1fr auto;gap:10px;transition:border-color .2s,transform .2s;position:relative;overflow:hidden}
+.tool-card::before{content:'';position:absolute;left:0;top:0;bottom:0;width:3px;background:var(--gold);opacity:0;transition:opacity .2s}
+.tool-card:hover{border-color:var(--gold);transform:translateX(3px)}.tool-card:hover::before{opacity:1}
+.tool-card.selected{border-color:var(--green);background:#1a2a1a}.tool-card.selected::before{background:var(--green);opacity:1}
+.tool-cat{font-size:.6rem;letter-spacing:.1em;text-transform:uppercase;color:var(--gold);margin-bottom:3px}
+.tool-name{font-size:.85rem;font-weight:500;color:var(--text);margin-bottom:4px}
+.tool-desc{font-size:.72rem;color:var(--muted);line-height:1.6;margin-bottom:8px}
+.alts{display:flex;flex-wrap:wrap;gap:5px}
+.alt-tag{font-size:.65rem;background:var(--border);padding:2px 8px;border-radius:2px;color:var(--green);border:1px solid #2a3a2a;text-decoration:none;display:inline-block}
+.price-block{text-align:right;min-width:110px}
+.old-price{font-size:.7rem;color:var(--red);text-decoration:line-through}
+.new-price{font-size:1.05rem;color:var(--green);font-weight:500}
+.save-lbl{font-size:.6rem;color:var(--muted)}
+.sel-btn{display:block;width:100%;margin-top:7px;padding:5px;background:var(--green);border:1px solid var(--green);color:#0a0a08;font-family:'DM Mono',monospace;font-size:.6rem;cursor:pointer;letter-spacing:.1em;text-transform:uppercase;border-radius:2px;transition:all .2s}
+.sel-btn:hover,.tool-card.selected .sel-btn{background:#ffffff;border-color:#ffffff;color:#0a0a08}
+.grants-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:14px}
+.grant-card{background:var(--card);border:1px solid var(--border);border-radius:4px;padding:18px;transition:border-color .2s}
+.grant-card:hover{border-color:var(--gold)}
+.gc-amount{font-family:'Playfair Display',serif;font-size:1.3rem;color:var(--gold);margin-bottom:4px}
+.gc-name{font-size:.82rem;color:var(--text);margin-bottom:4px}
+.gc-body-src{font-size:.6rem;color:var(--gold);margin-bottom:6px;letter-spacing:.05em}
+.gc-body{font-size:.7rem;color:var(--muted);line-height:1.7;margin-bottom:10px}
+.gc-link{font-size:.65rem;color:var(--gold);text-decoration:none;border-bottom:1px solid var(--border);padding-bottom:1px}
+.gc-link:hover{border-color:var(--gold)}
+.legal-tasks-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:8px;margin-bottom:24px}
+.lt-btn{padding:12px 14px;background:var(--card);border:1px solid var(--border);border-radius:4px;color:var(--muted);font-family:'DM Mono',monospace;font-size:.72rem;cursor:pointer;text-align:left;transition:all .2s;line-height:1.5}
+.lt-btn:hover{border-color:var(--gold);color:var(--text)}.lt-btn.active{background:#1e1c0e;border-color:var(--gold);color:var(--gold-light)}
+.lt-icon{font-size:1rem;display:block;margin-bottom:4px}
+.lt-saving{font-size:.6rem;color:var(--green);margin-top:3px;display:block}
+.two-col{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-bottom:22px}
+.s-card{background:var(--card);border:1px solid var(--border);border-radius:4px;padding:20px}
+.s-card-title{font-family:'Playfair Display',serif;font-size:.95rem;color:var(--gold);margin-bottom:14px}
+.tpl-item{display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid var(--border);font-size:.72rem}
+.tpl-item:last-child{border-bottom:none}
+.tpl-name{color:var(--text);flex:1}
+.tpl-src{color:var(--muted);font-size:.62rem;margin:0 10px}
+.tpl-link{color:var(--gold);text-decoration:none;font-size:.62rem;border-bottom:1px solid var(--border);padding-bottom:1px;white-space:nowrap}
+.tpl-link:hover{border-color:var(--gold)}
+.chk-item{display:flex;align-items:flex-start;gap:9px;padding:7px 0;border-bottom:1px solid var(--border);font-size:.72rem;cursor:pointer}
+.chk-item:last-child{border-bottom:none}
+.chk-box{width:15px;height:15px;border:1px solid var(--border);border-radius:2px;flex-shrink:0;margin-top:1px;display:flex;align-items:center;justify-content:center;font-size:9px;transition:all .2s}
+.chk-item.done .chk-box{background:var(--green);border-color:var(--green);color:#0a0a08}
+.chk-item.done .chk-label{color:var(--muted);text-decoration:line-through}
+.chk-label{color:var(--text);line-height:1.5}
+.chk-tag{font-size:.58rem;padding:2px 5px;border-radius:2px;background:var(--border);color:var(--muted);display:inline-block;margin-top:2px}
+.chk-tag.free{background:#1a2a1a;color:var(--green)}.chk-tag.paid{background:#2a1a1a;color:var(--red)}
+.cost-table-header{display:grid;grid-template-columns:2fr 1fr 1fr 1fr;gap:8px;font-size:.6rem;text-transform:uppercase;letter-spacing:.1em;color:var(--muted);margin-bottom:8px;padding-bottom:8px;border-bottom:1px solid var(--border)}
+.cost-row{display:grid;grid-template-columns:2fr 1fr 1fr 1fr;gap:8px;padding:8px 0;border-bottom:1px solid var(--border);font-size:.72rem;align-items:center}
+.cost-row:last-child{border-bottom:none}
+.cr-task{color:var(--text)}.cr-sol{text-align:right;color:var(--red)}.cr-diy{text-align:right;color:var(--green)}.cr-save{text-align:right;color:var(--gold);font-weight:500}
+.cost-footer{border-top:2px solid var(--border);margin-top:14px;padding-top:14px;display:flex;justify-content:space-between;align-items:center}
+.cf-label{font-size:.72rem;color:var(--muted);text-transform:uppercase;letter-spacing:.1em}
+.cf-val{font-family:'Playfair Display',serif;font-size:2rem;color:var(--green)}
+.services-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px;margin-top:14px}
+.svc-card{background:var(--bg);border:1px solid var(--border);border-radius:4px;padding:14px;transition:border-color .2s}
+.svc-card:hover{border-color:var(--gold)}
+.svc-name{font-size:.82rem;color:var(--text);margin-bottom:2px}
+.svc-price{font-family:'Playfair Display',serif;font-size:1.1rem;color:var(--gold);margin-bottom:5px}
+.svc-desc{font-size:.68rem;color:var(--muted);line-height:1.6;margin-bottom:8px}
+.svc-link{font-size:.65rem;color:var(--gold);text-decoration:none;border-bottom:1px solid var(--border);padding-bottom:1px}
+.svc-link:hover{border-color:var(--gold)}
+.calc-wrap{background:var(--card);border:1px solid var(--gold);border-radius:4px;padding:28px;max-width:680px;margin:0 auto}
+.calc-title{font-family:'Playfair Display',serif;font-size:1.3rem;color:var(--gold);margin-bottom:20px;text-align:center}
+.calc-head{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;font-size:.6rem;text-transform:uppercase;letter-spacing:.1em;color:var(--muted);margin-bottom:10px;padding-bottom:8px;border-bottom:1px solid var(--border)}
+.calc-row{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-bottom:8px;align-items:center}
+.calc-label{font-size:.72rem;color:var(--text)}
+.num-inp{background:var(--bg);border:1px solid var(--border);color:var(--text);font-family:'DM Mono',monospace;font-size:.75rem;padding:7px 10px;border-radius:2px;width:100%;outline:none;text-align:right;transition:border-color .2s}
+.num-inp:focus{border-color:var(--gold)}
+.calc-total{border-top:1px solid var(--border);margin-top:20px;padding-top:20px;display:flex;justify-content:space-between;align-items:center}
+.ct-label{font-size:.72rem;color:var(--muted);text-transform:uppercase;letter-spacing:.1em}
+.ct-val{font-family:'Playfair Display',serif;font-size:2.2rem;color:var(--green)}
+.sum-card{background:var(--card);border:1px solid var(--border);border-radius:4px;padding:20px;margin-bottom:16px}
+.sum-title{font-family:'Playfair Display',serif;font-size:1rem;color:var(--gold);margin-bottom:14px}
+.sum-row{display:flex;justify-content:space-between;padding:7px 0;border-bottom:1px solid var(--border);font-size:.75rem}
+.sum-row:last-child{border-bottom:none}
+.sr-l{color:var(--muted)}.sr-v{color:var(--text)}.sr-s{color:var(--green)}
+.empty-state{text-align:center;padding:60px;color:var(--muted)}
+.empty-state div:first-child{font-size:2.5rem;margin-bottom:14px}
+.sb-sel-total{font-size:1.8rem;color:var(--green);font-family:'Playfair Display',serif}
+@media(max-width:800px){.layout{grid-template-columns:1fr}.sidebar{border-right:none;border-bottom:1px solid var(--border)}.two-col{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">Start<span>Wise</span></div>
+  <div class="badge">UK Startup Cost Minimiser</div>
+</header>
+
+<div class="hero">
+  <div class="hero-eye">// Built for UK founders</div>
+  <h1><em style="color:var(--text)">Cut your costs</em>.<br><em>Not your ambition.</em></h1>
+  <p>Free tools, legal fee shortcuts, smart alternatives, and UK grants to reduce startup costs by up to 80%.</p>
+</div>
+
+<div class="layout">
+  <aside class="sidebar">
+    <div class="sidebar-label">// Filter by category</div>
+    <button class="cat-btn active" onclick="filterCat('all',this)">All Categories <span class="cat-count">18</span></button>
+    <button class="cat-btn" onclick="filterCat('software',this)">Software &amp; SaaS <span class="cat-count">7</span></button>
+    <button class="cat-btn" onclick="filterCat('hosting',this)">Hosting &amp; Infra <span class="cat-count">4</span></button>
+    <button class="cat-btn" onclick="filterCat('banking',this)">Banking &amp; Finance <span class="cat-count">2</span></button>
+    <button class="cat-btn" onclick="filterCat('marketing',this)">Marketing &amp; Design <span class="cat-count">3</span></button>
+    <button class="cat-btn" onclick="filterCat('legal',this)">Legal &amp; Company <span class="cat-count">2</span></button>
+
+    <div class="sb-section">
+      <div class="sidebar-label">// Grant checker</div>
+      <div class="grant-box">
+        <h4>Quick eligibility</h4>
+        <select class="sel-field" id="gSector">
+          <option value="">Select sector...</option>
+          <option value="tech">Tech / Software</option>
+          <option value="deeptech">Deep Tech / AI</option>
+          <option value="green">Clean Tech / Green</option>
+          <option value="health">Health &amp; Life Sciences</option>
+          <option value="creative">Creative Industries</option>
+          <option value="other">Other</option>
+        </select>
+        <select class="sel-field" id="gStage">
+          <option value="">Stage...</option>
+          <option value="idea">Idea / Pre-incorporation</option>
+          <option value="incorporated">Incorporated (&lt;1yr)</option>
+          <option value="early">Early (1-3yrs)</option>
+          <option value="growth">Growth (3yr+)</option>
+        </select>
+        <select class="sel-field" id="gRegion">
+          <option value="">UK Region...</option>
+          <option value="london">London</option>
+          <option value="northwest">North West</option>
+          <option value="yorkshire">Yorkshire</option>
+          <option value="midlands">Midlands</option>
+          <option value="scotland">Scotland</option>
+          <option value="wales">Wales</option>
+          <option value="other">Other</option>
+        </select>
+        <button class="btn-primary" onclick="checkGrants()">Find Grants</button>
+        <div class="grant-res" id="grantRes"></div>
+      </div>
+    </div>
+
+    <div class="sb-section">
+      <div class="sidebar-label">// Selected tools</div>
+      <div id="selList" style="font-size:.72rem;color:var(--muted);margin-top:8px">No tools selected yet.</div>
+      <div style="margin-top:14px">
+        <div style="font-size:.6rem;color:var(--muted);text-transform:uppercase;letter-spacing:.1em">Monthly saving</div>
+        <div class="sb-sel-total" id="sbTotal">£0</div>
+      </div>
+    </div>
+  </aside>
+
+  <main class="content">
+    <div class="tab-nav">
+      <button class="tab-btn active" onclick="switchTab('tools',this)">Free Alternatives</button>
+      <button class="tab-btn" onclick="switchTab('legal',this)">Legal Fees</button>
+      <button class="tab-btn" onclick="switchTab('calculator',this)">Calculator</button>
+      <button class="tab-btn" onclick="switchTab('summary',this)">Savings Plan</button>
+      <button class="tab-btn" onclick="switchTab('grants',this)">UK Grants</button>
+    </div>
+
+    <div class="tab-panel active" id="tab-tools">
+      <div class="ch">
+        <div class="ch-title">Free &amp; Cheap Alternatives</div>
+        <div>
+          <div class="ts-label">Selected saving/mo</div>
+          <div class="ts-val" id="selTotal">£0</div>
+        </div>
+      </div>
+      <div class="tools-grid" id="toolsGrid"></div>
+    </div>
+
+    <div class="tab-panel" id="tab-legal">
+      <div class="ch">
+        <div class="ch-title">Legal Fee Minimiser</div>
+        <div>
+          <div class="ts-label">Est. legal saving</div>
+          <div class="ts-val" id="legalSaving">£0</div>
+        </div>
+      </div>
+      <div class="sidebar-label" style="margin-bottom:10px">// Select the legal tasks you need</div>
+      <div class="legal-tasks-grid" id="legalTasksGrid"></div>
+      <div class="two-col">
+        <div class="s-card">
+          <div class="s-card-title">Free UK Legal Templates</div>
+          <div id="tplList"></div>
+        </div>
+        <div class="s-card">
+          <div class="s-card-title">Startup Legal Checklist</div>
+          <div id="chkList"></div>
+        </div>
+      </div>
+      <div class="s-card" style="margin-bottom:18px">
+        <div class="s-card-title">Solicitor vs DIY — Cost Breakdown</div>
+        <div class="cost-table-header">
+          <span>Task</span>
+          <span style="text-align:right">Solicitor</span>
+          <span style="text-align:right">DIY / Tool</span>
+          <span style="text-align:right">Saving</span>
+        </div>
+        <div id="costTable"></div>
+        <div class="cost-footer">
+          <span class="cf-label">Total saving potential</span>
+          <span class="cf-val" id="costTotal">£0</span>
+        </div>
+      </div>
+      <div class="s-card">
+        <div class="s-card-title">Affordable UK Legal Services</div>
+        <div class="services-grid" id="svcGrid"></div>
+      </div>
+    </div>
+
+    <div class="tab-panel" id="tab-calculator">
+      <div class="ch"><div class="ch-title">Savings Calculator</div></div>
+      <p style="color:var(--muted);font-size:.85rem;margin-bottom:20px">Use to calculate manually :)</p>
+      <div class="calc-wrap">
+        <div class="calc-title">See your true savings potential</div>
+        <div class="calc-head">
+          <span>Category</span>
+          <span style="text-align:right">Current cost /month</span>
+          <span style="text-align:right">With StartWise /month</span>
+        </div>
+        <div id="calcRows"></div>
+        <div class="calc-total">
+          <div>
+            <div class="ct-label">Annual saving</div>
+            <div style="font-size:.65rem;color:var(--muted);margin-top:3px">Redirected to growth</div>
+          </div>
+          <div class="ct-val" id="calcTotal">£0</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="tab-panel" id="tab-summary">
+      <div class="ch"><div class="ch-title">Your Personalised Savings Plan</div></div>
+      <div id="summaryWrap">
+        <div class="empty-state">
+          <div>📋</div>
+          <div>Select tools and check grants to generate your plan.</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="tab-panel" id="tab-grants">
+      <div class="ch"><div class="ch-title">UK Grants &amp; Support Schemes</div></div>
+      <div class="grants-grid" id="grantsGrid"></div>
+    </div>
+  </main>
+</div>
+
+<script>
+var TOOLS = [
+  {id:1,name:'Notion',cat:'software',desc:'Replace paid project management with Notion free tier — covers most solo/small team use cases.',alts:['Notion Free','Obsidian','AppFlowy','Outline'],old:16,nw:0},
+  {id:2,name:'Slack',cat:'software',desc:'Free tier limits history to 90 days but works fine for early teams. Matrix/Element is fully free.',alts:['Slack Free','Discord','Matrix/Element','Zulip'],old:8.75,nw:0},
+  {id:3,name:'Figma',cat:'software',desc:'Free tier supports 3 projects. Penpot is a fully free open-source alternative.',alts:['Figma Free','Penpot','Lunacy','Framer Free'],old:15,nw:0},
+  {id:4,name:'Google Workspace',cat:'software',desc:'Zoho offers 5GB free email for custom domains. Self-host with HestiaCP for near-zero cost.',alts:['Zoho Free','Proton Free','Infomaniak','HestiaCP'],old:9.36,nw:0},
+  {id:5,name:'Zoom / Google Meet',cat:'software',desc:'Google Meet and Jitsi Meet have no participant limits on free plans.',alts:['Google Meet','Jitsi Meet','Discord Video','Whereby Free'],old:15.99,nw:0},
+  {id:6,name:'HubSpot CRM',cat:'software',desc:'HubSpot CRM is free forever for unlimited contacts. Airtable works well for early pipelines.',alts:['HubSpot Free','Airtable Free','Notion CRM','Folk Free'],old:90,nw:0},
+  {id:7,name:'Accounting Software',cat:'software',desc:'Wave Accounting is completely free — full double-entry bookkeeping, invoicing, receipts.',alts:['Wave Free','Manager Free','VT Cashbook','GnuCash'],old:30,nw:0},
+  {id:8,name:'Cloud Hosting (AWS)',cat:'hosting',desc:'Hetzner VPS from £4/mo vs AWS equivalent at £30+/mo. Fly.io free tier covers most MVPs.',alts:['Hetzner Cloud','Fly.io Free','Railway Free','Render Free'],old:80,nw:4},
+  {id:9,name:'Frontend Hosting',cat:'hosting',desc:'Vercel and Netlify both offer free tiers with 100GB bandwidth and unlimited personal projects.',alts:['Vercel Free','Netlify Free','Cloudflare Pages','GitHub Pages'],old:20,nw:0},
+  {id:10,name:'Code Hosting (GitHub)',cat:'hosting',desc:'GitHub Free and GitLab Free offer unlimited repos, CI/CD minutes, and team collaboration.',alts:['GitHub Free','GitLab Free','Codeberg','Forgejo'],old:19,nw:0},
+  {id:11,name:'VPN & Security',cat:'hosting',desc:'Cloudflare Zero Trust free tier replaces VPN setups for up to 50 users.',alts:['Cloudflare ZT','Tailscale Free','WireGuard','OpenVPN'],old:12,nw:0},
+  {id:12,name:'Business Banking',cat:'banking',desc:'Starling, Monzo, and Tide all offer free business accounts with no monthly fee.',alts:['Starling Free','Monzo Business','Tide Free','Revolut Free'],old:25,nw:0},
+  {id:13,name:'Payment Processing',cat:'banking',desc:'Stripe has no monthly fee — 1.5% + 20p per UK card. GoCardless free for recurring payments.',alts:['Stripe (usage)','GoCardless Free','Square','PayPal Business'],old:50,nw:15},
+  {id:14,name:'Email Marketing',cat:'marketing',desc:'Brevo free: 300 emails/day. Mailchimp free: 500 contacts. Enough for pre-growth stage.',alts:['Brevo Free','Mailchimp Free','Loops Free','Resend Free'],old:45,nw:0},
+  {id:15,name:'Analytics',cat:'marketing',desc:'PostHog open-source is free to self-host with full analytics, session recording, feature flags.',alts:['PostHog OSS','Plausible Lite','Umami','MS Clarity'],old:90,nw:0},
+  {id:16,name:'Design & Branding',cat:'marketing',desc:'Canva free has 250k+ templates. Coolors for palettes. All free.',alts:['Canva Free','Looka','Brandmark','Figma Templates'],old:500,nw:0},
+  {id:17,name:'Company Formation',cat:'legal',desc:'Companies House direct: £50 online vs £1500+ through solicitors. Takes under 24 hours.',alts:['Companies House','Tide Formation','1st Formations','Seedlegals'],old:1500,nw:50},
+  {id:18,name:'HR & Payroll',cat:'legal',desc:'Rippling free for small early-stage teams. Pento and Gusto have free tiers.',alts:['Rippling Free','Pento Trial','FreeAgent HR','Gusto Free'],old:150,nw:30}
+];
+
+var ALT_LINKS = {
+  'Notion Free':'https://www.notion.so/',
+  'Obsidian':'https://obsidian.md/',
+  'AppFlowy':'https://www.appflowy.io/',
+  'Outline':'https://www.getoutline.com/',
+  'Slack Free':'https://slack.com/',
+  'Discord':'https://discord.com/',
+  'Matrix/Element':'https://element.io/',
+  'Zulip':'https://zulip.com/',
+  'Figma Free':'https://www.figma.com/',
+  'Penpot':'https://penpot.app/',
+  'Lunacy':'https://icons8.com/lunacy',
+  'Framer Free':'https://www.framer.com/',
+  'Zoho Free':'https://www.zoho.com/mail/',
+  'Proton Free':'https://proton.me/mail',
+  'Infomaniak':'https://www.infomaniak.com/',
+  'HestiaCP':'https://hestiacp.com/',
+  'Google Meet':'https://meet.google.com/',
+  'Jitsi Meet':'https://meet.jit.si/',
+  'Discord Video':'https://discord.com/',
+  'Whereby Free':'https://whereby.com/',
+  'HubSpot Free':'https://www.hubspot.com/products/crm',
+  'Airtable Free':'https://airtable.com/',
+  'Notion CRM':'https://www.notion.so/',
+  'Folk Free':'https://www.folk.app/',
+  'Wave Free':'https://www.waveapps.com/',
+  'Manager Free':'https://www.manager.io/',
+  'VT Cashbook':'https://www.vtsoftware.co.uk/cashbook/',
+  'GnuCash':'https://www.gnucash.org/',
+  'Hetzner Cloud':'https://www.hetzner.com/cloud/',
+  'Fly.io Free':'https://fly.io/',
+  'Railway Free':'https://railway.app/',
+  'Render Free':'https://render.com/',
+  'Vercel Free':'https://vercel.com/',
+  'Netlify Free':'https://www.netlify.com/',
+  'Cloudflare Pages':'https://pages.cloudflare.com/',
+  'GitHub Pages':'https://pages.github.com/',
+  'GitHub Free':'https://github.com/',
+  'GitLab Free':'https://about.gitlab.com/',
+  'Codeberg':'https://codeberg.org/',
+  'Forgejo':'https://forgejo.org/',
+  'Cloudflare ZT':'https://www.cloudflare.com/products/zero-trust/',
+  'Tailscale Free':'https://tailscale.com/',
+  'WireGuard':'https://www.wireguard.com/',
+  'OpenVPN':'https://openvpn.net/',
+  'Starling Free':'https://www.starlingbank.com/business-account/',
+  'Monzo Business':'https://monzo.com/business',
+  'Tide Free':'https://www.tide.co/',
+  'Revolut Free':'https://www.revolut.com/',
+  'Stripe (usage)':'https://stripe.com/',
+  'GoCardless Free':'https://gocardless.com/',
+  'Square':'https://squareup.com/gb/en',
+  'PayPal Business':'https://www.paypal.com/business',
+  'Brevo Free':'https://www.brevo.com/',
+  'Mailchimp Free':'https://mailchimp.com/',
+  'Loops Free':'https://loops.so/',
+  'Resend Free':'https://resend.com/',
+  'PostHog OSS':'https://posthog.com/',
+  'Plausible Lite':'https://plausible.io/',
+  'Umami':'https://umami.is/',
+  'MS Clarity':'https://clarity.microsoft.com/',
+  'Canva Free':'https://www.canva.com/',
+  'Looka':'https://looka.com/',
+  'Brandmark':'https://brandmark.io/',
+  'Figma Templates':'https://www.figma.com/community/',
+  'Companies House':'https://www.gov.uk/government/organisations/companies-house',
+  'Tide Formation':'https://www.tide.co/company-formation/',
+  '1st Formations':'https://www.1stformations.co.uk/',
+  'Seedlegals':'https://seedlegals.com/',
+  'Rippling Free':'https://www.rippling.com/',
+  'Pento Trial':'https://www.pento.io/',
+  'FreeAgent HR':'https://www.freeagent.com/',
+  'Gusto Free':'https://gusto.com/'
+};
+
+var GRANTS = [
+  {amount:'Up to £500k',name:'Innovate UK Smart Grants',body:'Innovate UK (UKRI)',desc:'Competitive grants for ambitious UK R&D in any sector. Apply quarterly. Typically 30-50% matched funding required.',link:'https://www.ukri.org/councils/innovate-uk/'},
+  {amount:'50% investor tax relief',name:'SEIS',body:'HMRC',desc:'SEIS lets investors claim 50% income tax relief on investments up to £100k/yr — dramatically lowers your cost of capital.',link:'https://www.gov.uk/guidance/venture-capital-schemes-tax-relief-for-investors'},
+  {amount:'Up to 33% back',name:'R&D Tax Credits (SME)',body:'HMRC',desc:'Claim back up to 33p per £1 of qualifying R&D spend. Especially powerful for tech startups.',link:'https://www.gov.uk/guidance/corporation-tax-research-and-development-rd-relief'},
+  {amount:'£500 – £25,000',name:'UK Government Startup Loans',body:'British Business Bank',desc:'Government-backed personal loans at 6% p.a. Includes 12 months free mentoring. No collateral required.',link:'https://www.startuploans.co.uk/'},
+  {amount:'Free support + small grants',name:'Innovate UK Edge',body:'Innovate UK',desc:'Access to innovation advisors, global market support, and small grants to help high-growth startups scale.',link:'https://www.gov.uk/guidance/venture-capital-schemes-tax-relief-for-investors'},
+  {amount:'£500k – £10m co-investment',name:'Future Fund: Breakthrough',body:'British Business Bank',desc:'Co-investment for UK deep tech and life sciences. Government matches private investment.',link:'https://www.british-business-bank.co.uk/'},
+  {amount:'Up to 25% tax credit',name:'Creative Industries Tax Relief',body:'HMRC',desc:'For games, film, animation — claim significant tax credits on qualifying creative expenditure.',link:'https://www.gov.uk/guidance/corporation-tax-creative-industry-tax-reliefs'},
+  {amount:'Up to £100k',name:'Scottish Enterprise Grants',body:'Scottish Enterprise',desc:'Scotland-specific grants for R&D, market development, and scale-up. Must operate in Scotland.',link:'https://www.scottish-enterprise.com/support-for-businesses/funding-and-grants'},
+  {amount:'Up to £50k',name:'Business Wales — AGP',body:'Welsh Government',desc:'Wales-based startups access multiple grant streams via the Accelerated Growth Programme.',link:'https://businesswales.gov.wales/topics-and-guidance/accelerated-growth-programme/accelerated-growth-programme'},
+  {amount:'Covers 75% of associate',name:'Innovate UK KTP',body:'Innovate UK',desc:'Knowledge Transfer Partnerships fund a graduate to work in your business 1-3 years at low cost.',link:'https://www.ukri.org/councils/innovate-uk/guidance-for-applicants/guidance-for-specific-funds/knowledge-transfer-partnership-guidance/who-can-take-part/'}
+];
+
+var LEGAL_TASKS = [
+  {id:'incorp',icon:'🏢',label:'Company Incorporation',saving:1450},
+  {id:'shareholders',icon:'🤝',label:'Shareholders Agreement',saving:2000},
+  {id:'employment',icon:'👤',label:'Employment Contracts',saving:800},
+  {id:'ip',icon:'💡',label:'IP & Trade Marks',saving:1200},
+  {id:'privacy',icon:'🔒',label:'Privacy Policy / GDPR',saving:600},
+  {id:'terms',icon:'📄',label:'Terms & Conditions',saving:700},
+  {id:'nda',icon:'🤫',label:'NDAs & Confidentiality',saving:400},
+  {id:'investment',icon:'💰',label:'Investment / SEIS Docs',saving:3000},
+  {id:'saas',icon:'☁️',label:'SaaS Agreements',saving:1500},
+  {id:'trademark',icon:'™️',label:'Trade Mark Registration',saving:860}
+];
+
+var TEMPLATES = [
+  {name:'Model Articles of Association',src:'Companies House',link:'https://www.gov.uk/guidance/model-articles-of-association-for-limited-companies',taskId:'incorp'},
+  {name:'Shareholder Agreement',src:'Seedlegals',link:'https://seedlegals.com',taskId:'shareholders'},
+  {name:'Founder Vesting Agreement',src:'Seedlegals',link:'https://seedlegals.com/start/founder-agreements/',taskId:'shareholders'},
+  {name:'Employment Contract (UK)',src:'GOV.UK',link:'https://www.gov.uk/employment-contracts-and-conditions',taskId:'employment'},
+  {name:'IP Assignment Agreement',src:'GOV.UK',link:'https://www.gov.uk/intellectual-property-an-overview',taskId:'ip'},
+  {name:'Privacy Policy Generator',src:'Termly',link:'https://termly.io/products/privacy-policy-generator/',taskId:'privacy'},
+  {name:'Data Processing Agreement',src:'ICO',link:'https://ico.org.uk/for-organisations/uk-gdpr-guidance-and-resources/accountability-and-governance/contracts-and-liabilities-between-controllers-and-processors-multi/what-needs-to-be-included-in-the-contract/',taskId:'privacy'},
+  {name:'NDA Template',src:'Rocket Lawyer',link:'https://www.rocketlawyer.com/gb/en',taskId:'nda'},
+  {name:'SEIS Advance Assurance',src:'HMRC',link:'https://www.gov.uk/guidance/venture-capital-schemes-apply-to-use-the-seed-enterprise-investment-scheme',taskId:'investment'},
+  {name:'SaaS Terms of Service',src:'Bonterms',link:'https://bonterms.com',taskId:'saas'}
+];
+
+var CHECKLIST = [
+  {label:'Register Ltd on Companies House',tag:'£50 online',type:'free',cost:50},
+  {label:'File Confirmation Statement annually',tag:'£34/yr',type:'free',cost:34},
+  {label:'Register for Corporation Tax within 3 months',tag:'Free',type:'free',cost:0},
+  {label:'Open a free business bank account',tag:'Free',type:'free',cost:0},
+  {label:'IP assigned from founders to company',tag:'Template',type:'free',cost:0},
+  {label:'GDPR — register with ICO',tag:'£52/yr',type:'free',cost:52},
+  {label:'Privacy Policy live on site',tag:'Free tool',type:'free',cost:0},
+  {label:'Employment contracts issued on day 1',tag:'GOV.UK template',type:'free',cost:0},
+  {label:'Shareholders agreement drafted',tag:'≈£1,500 fixed',type:'paid',cost:1500},
+  {label:'SEIS/EIS Advance Assurance from HMRC',tag:'Free (DIY)',type:'free',cost:0},
+  {label:'Terms of Service published before launch',tag:'Bonterms free',type:'free',cost:0},
+  {label:'Trade Mark filed at IPO (optional)',tag:'£170-£340',type:'paid',cost:340}
+];
+
+var LEGAL_COSTS = [
+  {task:'Ltd Company Incorporation',sol:1500,diy:50},
+  {task:'Shareholders Agreement',sol:3000,diy:1500},
+  {task:'Employment Contracts (x3 hires)',sol:2400,diy:0},
+  {task:'Privacy Policy & GDPR Setup',sol:800,diy:0},
+  {task:'Terms & Conditions',sol:900,diy:0},
+  {task:'NDA (standard)',sol:500,diy:0},
+  {task:'SEIS Advance Assurance',sol:1500,diy:0},
+  {task:'IP Assignment Agreement',sol:600,diy:0},
+  {task:'Trade Mark Registration (1 class)',sol:1200,diy:340},
+  {task:'Founder Vesting Agreement',sol:1500,diy:1500}
+];
+
+var SERVICES = [
+  {name:'Seedlegals',price:'From £399',desc:'UK startup legal platform for shareholder agreements, SEIS docs, and funding rounds at flat fees. Used by 30,000+ UK startups.',link:'https://seedlegals.com'},
+  {name:'Rocket Lawyer UK',price:'£39.99/mo',desc:'Unlimited legal documents, e-signatures, and a 30-min lawyer consult included per month.',link:'https://www.rocketlawyer.com/gb/en'},
+  {name:'IPO (Trade Marks)',price:'£170/class',desc:'Register trade marks directly with the UK IPO — no solicitor needed. Online, results in ~4 months.',link:'https://www.gov.uk/how-to-register-a-trade-mark'},
+  {name:'Companies House Direct',price:'£50',desc:'Incorporate your UK Ltd directly — no agent needed. Under 24 hours online. Free model articles included.',link:'https://www.gov.uk/limited-company-formation'},
+  {name:'Free Legal Clinic (LawWorks)',price:'Free',desc:'Law school clinics across the UK offer free legal advice to early-stage startups from supervised solicitors.',link:'https://www.lawworks.org.uk/legal-advice-individuals/find-legal-advice-clinic-near-you'}
+];
+
+var CALC_CATS = [
+  {label:'Office / Coworking',curr:800,pw:100},
+  {label:'Software & SaaS',curr:500,pw:0},
+  {label:'Cloud Hosting',curr:200,pw:20},
+  {label:'Legal & Accounting',curr:600,pw:50},
+  {label:'Marketing Tools',curr:300,pw:0},
+  {label:'Banking & Finance',curr:100,pw:0},
+  {label:'HR & Payroll',curr:150,pw:30}
+];
+
+var selectedTools = {};
+var selectedLegal = {};
+var checkDone = {};
+var currentCat = 'all';
+
+function renderTools() {
+  var filtered = currentCat === 'all' ? TOOLS : TOOLS.filter(function(t){ return t.cat === currentCat; });
+  var html = '';
+  for (var i = 0; i < filtered.length; i++) {
+    var t = filtered[i];
+    var saving = t.old - t.nw;
+    var sel = selectedTools[t.id] ? true : false;
+    var altHtml = '';
+    for (var a = 0; a < t.alts.length; a++) {
+      var alt = t.alts[a];
+      var link = ALT_LINKS[alt];
+      if (link) {
+        altHtml += '<a class="alt-tag" href="' + link + '" target="_blank" rel="noopener noreferrer">' + alt + '</a>';
+      } else {
+        altHtml += '<span class="alt-tag">' + alt + '</span>';
+      }
+    }
+    html += '<div class="tool-card ' + (sel ? 'selected' : '') + '">';
+    html += '<div>';
+    html += '<div class="tool-cat">' + t.cat.toUpperCase() + '</div>';
+    html += '<div class="tool-name">' + t.name + '</div>';
+    html += '<div class="tool-desc">' + t.desc + '</div>';
+    html += '<div class="alts">' + altHtml + '</div>';
+    html += '</div>';
+    html += '<div class="price-block">';
+    html += '<div class="old-price">£' + t.old + '/mo</div>';
+    html += '<div class="new-price">£' + t.nw + '/mo</div>';
+    html += '<div class="save-lbl">Save £' + saving + '/mo</div>';
+    html += '<button class="sel-btn" onclick="toggleTool(' + t.id + ')">' + (sel ? '✓ Selected' : '+ Add') + '</button>';
+    html += '</div></div>';
+  }
+  document.getElementById('toolsGrid').innerHTML = html;
+}
+
+function toggleTool(id) {
+  selectedTools[id] = !selectedTools[id];
+  renderTools();
+  updateSavings();
+}
+
+function filterCat(cat, btn) {
+  currentCat = cat;
+  var btns = document.querySelectorAll('.cat-btn');
+  for (var i = 0; i < btns.length; i++) btns[i].classList.remove('active');
+  btn.classList.add('active');
+  renderTools();
+}
+
+function updateSavings() {
+  var total = 0;
+  for (var id in selectedTools) {
+    if (selectedTools[id]) {
+      for (var i = 0; i < TOOLS.length; i++) {
+        if (TOOLS[i].id == id) { total += (TOOLS[i].old - TOOLS[i].nw); break; }
+      }
+    }
+  }
+  document.getElementById('selTotal').textContent = '£' + total.toFixed(2);
+  document.getElementById('sbTotal').textContent = '£' + total.toFixed(2);
+  var ids = [];
+  for (var id in selectedTools) { if (selectedTools[id]) ids.push(id); }
+  if (ids.length === 0) {
+    document.getElementById('selList').textContent = 'No tools selected yet.';
+  } else {
+    var html = '';
+    for (var i = 0; i < ids.length; i++) {
+      for (var j = 0; j < TOOLS.length; j++) {
+        if (TOOLS[j].id == ids[i]) {
+          html += '<div style="padding:4px 0;border-bottom:1px solid var(--border);display:flex;justify-content:space-between"><span style="color:var(--text)">' + TOOLS[j].name + '</span><span style="color:var(--green)">-£' + (TOOLS[j].old - TOOLS[j].nw) + '</span></div>';
+          break;
+        }
+      }
+    }
+    document.getElementById('selList').innerHTML = html;
+  }
+}
+
+function renderGrants() {
+  var html = '';
+  for (var i = 0; i < GRANTS.length; i++) {
+    var g = GRANTS[i];
+    html += '<div class="grant-card">';
+    html += '<div class="gc-amount">' + g.amount + '</div>';
+    html += '<div class="gc-name">' + g.name + '</div>';
+    html += '<div class="gc-body-src">' + g.body + '</div>';
+    html += '<div class="gc-body">' + g.desc + '</div>';
+    html += '<a class="gc-link" href="' + g.link + '" target="_blank">Learn more →</a>';
+    html += '</div>';
+  }
+  document.getElementById('grantsGrid').innerHTML = html;
+}
+
+function checkGrants() {
+  var sector = document.getElementById('gSector').value;
+  var stage = document.getElementById('gStage').value;
+  var region = document.getElementById('gRegion').value;
+  if (!sector && !stage) {
+    document.getElementById('grantRes').innerHTML = '<div style="color:var(--red);font-size:.7rem;margin-top:6px">Please select sector and stage.</div>';
+    return;
+  }
+  var results = [{n:'R&D Tax Credits',a:'Up to 33%'},{n:'Startup Loans',a:'Up to £25k'}];
+  if (sector === 'tech' || sector === 'deeptech' || sector === 'health') results.push({n:'Innovate UK Smart',a:'Up to £500k'});
+  if (sector === 'green') results.push({n:'Net Zero Innovation',a:'Up to £100k'});
+  if (sector === 'creative') results.push({n:'Creative Tax Relief',a:'Up to 25%'});
+  if (region === 'scotland') results.push({n:'Scottish Enterprise',a:'Up to £100k'});
+  if (region === 'wales') results.push({n:'Business Wales AGP',a:'Up to £50k'});
+  if (stage !== 'idea') results.push({n:'SEIS Investor Relief',a:'50% relief'});
+  var html = '<div style="font-size:.6rem;color:var(--green);text-transform:uppercase;letter-spacing:.1em;margin:8px 0">' + results.length + ' grants found</div>';
+  for (var i = 0; i < results.length; i++) {
+    html += '<div class="gr-item"><span class="gr-name">' + results[i].n + '</span><span class="gr-amt">' + results[i].a + '</span></div>';
+  }
+  document.getElementById('grantRes').innerHTML = html;
+}
+
+function renderLegal() {
+  var html = '';
+  for (var i = 0; i < LEGAL_TASKS.length; i++) {
+    var t = LEGAL_TASKS[i];
+    html += '<button class="lt-btn ' + (selectedLegal[t.id] ? 'active' : '') + '" onclick="toggleLegal(\'' + t.id + '\')">';
+    html += '<span class="lt-icon">' + t.icon + '</span>' + t.label;
+    html += '<span class="lt-saving">Save ≈£' + t.saving.toLocaleString() + '</span></button>';
+  }
+  document.getElementById('legalTasksGrid').innerHTML = html;
+
+  html = '';
+  for (var i = 0; i < TEMPLATES.length; i++) {
+    html += '<div class="tpl-item"><span class="tpl-name">' + TEMPLATES[i].name + '</span><span class="tpl-src">' + TEMPLATES[i].src + '</span><a class="tpl-link" href="' + TEMPLATES[i].link + '" target="_blank">Get →</a></div>';
+  }
+  document.getElementById('tplList').innerHTML = html;
+
+  html = '';
+  for (var i = 0; i < CHECKLIST.length; i++) {
+    var c = CHECKLIST[i];
+    html += '<div class="chk-item ' + (checkDone[i] ? 'done' : '') + '" onclick="toggleCheck(' + i + ')">';
+    html += '<div class="chk-box">' + (checkDone[i] ? '✓' : '') + '</div>';
+    html += '<div><div class="chk-label">' + c.label + '</div><span class="chk-tag ' + c.type + '">' + c.tag + '</span></div></div>';
+  }
+  document.getElementById('chkList').innerHTML = html;
+
+  html = '';
+  var tableTotal = 0;
+  for (var i = 0; i < LEGAL_COSTS.length; i++) {
+    var r = LEGAL_COSTS[i];
+    var saving = r.sol - r.diy;
+    tableTotal += saving;
+    html += '<div class="cost-row"><span class="cr-task">' + r.task + '</span><span class="cr-sol">£' + r.sol.toLocaleString() + '</span><span class="cr-diy">' + (r.diy === 0 ? 'Free' : '£' + r.diy.toLocaleString()) + '</span><span class="cr-save">£' + saving.toLocaleString() + '</span></div>';
+  }
+  document.getElementById('costTable').innerHTML = html;
+  document.getElementById('costTotal').textContent = '£' + tableTotal.toLocaleString();
+
+  html = '';
+  for (var i = 0; i < SERVICES.length; i++) {
+    var s = SERVICES[i];
+    html += '<div class="svc-card"><div class="svc-name">' + s.name + '</div><div class="svc-price">' + s.price + '</div><div class="svc-desc">' + s.desc + '</div><a class="svc-link" href="' + s.link + '" target="_blank">Visit →</a></div>';
+  }
+  document.getElementById('svcGrid').innerHTML = html;
+  updateLegalSaving();
+}
+
+function toggleLegal(id) {
+  selectedLegal[id] = !selectedLegal[id];
+  renderLegal();
+}
+
+function toggleCheck(i) {
+  checkDone[i] = !checkDone[i];
+  renderLegal();
+}
+
+function updateLegalSaving() {
+  var total = 0;
+  for (var id in selectedLegal) {
+    if (selectedLegal[id]) {
+      for (var i = 0; i < LEGAL_TASKS.length; i++) {
+        if (LEGAL_TASKS[i].id === id) { total += LEGAL_TASKS[i].saving; break; }
+      }
+    }
+  }
+  document.getElementById('legalSaving').textContent = '£' + total.toLocaleString();
+}
+
+function renderCalc() {
+  var html = '';
+  for (var i = 0; i < CALC_CATS.length; i++) {
+    var c = CALC_CATS[i];
+    html += '<div class="calc-row"><div class="calc-label">' + c.label + '</div><input class="num-inp" type="number" id="cc-' + i + '" value="' + c.curr + '" oninput="calcTotal()"><input class="num-inp" type="number" id="cp-' + i + '" value="' + c.pw + '" oninput="calcTotal()"></div>';
+  }
+  document.getElementById('calcRows').innerHTML = html;
+  calcTotal();
+}
+
+function calcTotal() {
+  var total = 0;
+  for (var i = 0; i < CALC_CATS.length; i++) {
+    var curr = parseFloat(document.getElementById('cc-' + i).value) || 0;
+    var pw = parseFloat(document.getElementById('cp-' + i).value) || 0;
+    total += Math.max(0, curr - pw);
+  }
+  document.getElementById('calcTotal').textContent = '£' + (total * 12).toLocaleString();
+}
+
+function renderSummary() {
+  var ids = [];
+  for (var id in selectedTools) { if (selectedTools[id]) ids.push(id); }
+  if (ids.length === 0) {
+    document.getElementById('summaryWrap').innerHTML = '<div class="empty-state"><div>📋</div><div>Select tools and check grants to generate your plan.</div></div>';
+    return;
+  }
+  var totalMonthly = 0;
+  var rowsHtml = '';
+  for (var i = 0; i < ids.length; i++) {
+    for (var j = 0; j < TOOLS.length; j++) {
+      if (TOOLS[j].id == ids[i]) {
+        var saving = TOOLS[j].old - TOOLS[j].nw;
+        totalMonthly += saving;
+        rowsHtml += '<div class="sum-row"><span class="sr-l">' + TOOLS[j].name + '</span><span class="sr-v">→ ' + TOOLS[j].alts[0] + '</span><span class="sr-s">£' + saving + '/mo saved</span></div>';
+        break;
+      }
+    }
+  }
+  rowsHtml += '<div class="sum-row" style="padding-top:12px;border-top:2px solid var(--border)"><span class="sr-l" style="font-weight:500;color:var(--text)">TOTAL MONTHLY SAVING</span><span class="sr-s">£' + totalMonthly.toLocaleString() + '/mo</span></div>';
+  var legalTotal = 0;
+  for (var id in selectedLegal) {
+    if (selectedLegal[id]) {
+      for (var i = 0; i < LEGAL_TASKS.length; i++) {
+        if (LEGAL_TASKS[i].id === id) { legalTotal += LEGAL_TASKS[i].saving; break; }
+      }
+    }
+  }
+  var html = '<div class="sum-card"><div class="sum-title">Monthly Tool Savings</div>' + rowsHtml + '</div>';
+  if (legalTotal > 0) {
+    html += '<div class="sum-card"><div class="sum-title">One-off Legal Savings</div>';
+    for (var id in selectedLegal) {
+      if (selectedLegal[id]) {
+        for (var i = 0; i < LEGAL_TASKS.length; i++) {
+          if (LEGAL_TASKS[i].id === id) {
+            html += '<div class="sum-row"><span class="sr-l">' + LEGAL_TASKS[i].label + '</span><span class="sr-s">≈£' + LEGAL_TASKS[i].saving.toLocaleString() + ' saved</span></div>';
+            break;
+          }
+        }
+      }
+    }
+    html += '<div class="sum-row" style="padding-top:12px;border-top:2px solid var(--border)"><span class="sr-l" style="font-weight:500;color:var(--text)">TOTAL ONE-OFF SAVING</span><span class="sr-s">≈£' + legalTotal.toLocaleString() + '</span></div>';
+    html += '</div>';
+  }
+  // Add Startup Legal Checklist costs (for completed items)
+  var checklistRows = '';
+  var checklistTotal = 0;
+  for (var ci = 0; ci < CHECKLIST.length; ci++) {
+    if (checkDone[ci]) {
+      var item = CHECKLIST[ci];
+      var cost = item.cost || 0;
+      checklistTotal += cost;
+      var costLabel = cost === 0 ? '£0 / Free' : '£' + cost.toLocaleString();
+      checklistRows += '<div class="sum-row"><span class="sr-l">' + item.label + '</span><span class="sr-s">' + costLabel + '</span></div>';
+    }
+  }
+  if (checklistRows) {
+    html += '<div class="sum-card"><div class="sum-title">Startup Legal Checklist Costs</div>';
+    html += checklistRows;
+    html += '<div class="sum-row"><span class="sr-l" style="font-weight:500;color:var(--text)">TOTAL LEGAL CHECKLIST COST</span><span class="sr-s">£' + checklistTotal.toLocaleString() + '</span></div>';
+    html += '</div>';
+  }
+  html += '<div class="sum-card"><div class="sum-title">Next Steps</div>';
+  html += '<div class="sum-row"><span class="sr-l">1. Register on Companies House</span><span class="sr-s">Save £1,450 vs solicitor</span></div>';
+  html += '<div class="sum-row"><span class="sr-l">2. Apply for R&D Tax Credits</span><span class="sr-s">Up to 33% back from HMRC</span></div>';
+  html += '<div class="sum-row"><span class="sr-l">3. Open Starling Business Account</span><span class="sr-s">Free forever</span></div>';
+  html += '<div class="sum-row"><span class="sr-l">4. Apply for SEIS Advance Assurance</span><span class="sr-s">50% investor tax relief</span></div>';
+  html += '<div class="sum-row"><span class="sr-l">5. Switch hosting to Hetzner</span><span class="sr-s">80% cheaper than AWS</span></div>';
+  html += '</div>';
+  var annualTotal = totalMonthly * 12 + legalTotal;
+  html += '<div style="text-align:center;padding:28px;border:1px dashed var(--border);border-radius:4px">';
+  html += '<div style="font-size:.65rem;color:var(--muted);text-transform:uppercase;letter-spacing:.1em;margin-bottom:8px">Projected Total First-Year Saving</div>';
+  html += '<div style="font-family:Playfair Display,serif;font-size:3rem;color:var(--green)">£' + annualTotal.toLocaleString() + '</div>';
+  html += '<div style="font-size:.75rem;color:var(--muted);margin-top:8px">Thats ~' + Math.round(annualTotal / 4000) + ' extra months of a junior hire salary.</div>';
+  html += '</div>';
+  document.getElementById('summaryWrap').innerHTML = html;
+}
+
+function switchTab(tab, btn) {
+  var btns = document.querySelectorAll('.tab-btn');
+  var panels = document.querySelectorAll('.tab-panel');
+  for (var i = 0; i < btns.length; i++) btns[i].classList.remove('active');
+  for (var i = 0; i < panels.length; i++) panels[i].classList.remove('active');
+  btn.classList.add('active');
+  document.getElementById('tab-' + tab).classList.add('active');
+  if (tab === 'summary') renderSummary();
+}
+
+renderTools();
+renderGrants();
+renderLegal();
+renderCalc();
+</script>
+</body>
+</html>
