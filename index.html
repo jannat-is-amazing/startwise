@@ -158,6 +158,24 @@ header{border-bottom:1px solid var(--border);padding:20px 40px;display:flex;just
   </div>
 </div>
 
+<div id="addAltModal" style="position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,0.7);display:none;align-items:center;justify-content:center;z-index:10000">
+  <div style="background:var(--card);border:1px solid var(--border);border-radius:4px;padding:32px;max-width:400px;width:90%;margin:auto">
+    <div style="font-family:'Playfair Display',serif;font-size:1.2rem;color:var(--gold);margin-bottom:20px">Add Custom Alternative</div>
+    <div style="margin-bottom:16px">
+      <label style="font-size:.65rem;text-transform:uppercase;letter-spacing:.1em;color:var(--muted);display:block;margin-bottom:6px">Tool</label>
+      <div id="modalToolName" style="color:var(--text);font-weight:500;padding:8px;background:var(--bg);border:1px solid var(--border);border-radius:2px"></div>
+    </div>
+    <div style="margin-bottom:20px">
+      <label style="font-size:.65rem;text-transform:uppercase;letter-spacing:.1em;color:var(--muted);display:block;margin-bottom:6px">Alternative Name</label>
+      <input id="altNameInput" class="inp-field" placeholder="e.g., MyNotionClone" style="margin-bottom:0">
+    </div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
+      <button class="btn-primary" style="background:var(--border);color:var(--text);cursor:pointer" onclick="closeAltModal()">Cancel</button>
+      <button class="btn-primary" onclick="saveCustomAlt()">Add</button>
+    </div>
+  </div>
+</div>
+
 <div id="app" style="display:none">
 
 <div class="hero">
@@ -504,6 +522,8 @@ var CALC_CATS = [
 var selectedTools = {};
 var selectedLegal = {};
 var checkDone = {};
+var customAlts = {};
+var calcValues = {};
 var currentCat = 'all';
 
 // --- persistence helpers --------------------------------------------------
@@ -514,16 +534,19 @@ function loadState() {
       if (data.selectedTools) selectedTools = data.selectedTools;
       if (data.selectedLegal) selectedLegal = data.selectedLegal;
       if (data.checkDone) checkDone = data.checkDone;
+      if (data.customAlts) customAlts = data.customAlts;
+      if (data.calcValues) calcValues = data.calcValues;
       // re-render after applying state
       renderTools();
       renderLegal();
+      renderCalc();
       updateSavings();
     })
     .catch(function(err){ console.error('error loading state', err); });
 }
 
 function saveState() {
-  var payload = { selectedTools: selectedTools, selectedLegal: selectedLegal, checkDone: checkDone };
+  var payload = { selectedTools: selectedTools, selectedLegal: selectedLegal, checkDone: checkDone, customAlts: customAlts, calcValues: calcValues };
   fetch('/state', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
@@ -577,6 +600,57 @@ function logout() {
 
 // ---------------------------------------------------------------------------
 
+var modalToolId = null;
+
+function openAltModal(toolId) {
+  for (var i = 0; i < TOOLS.length; i++) {
+    if (TOOLS[i].id === toolId) {
+      modalToolId = toolId;
+      document.getElementById('modalToolName').textContent = TOOLS[i].name;
+      document.getElementById('altNameInput').value = '';
+      document.getElementById('addAltModal').style.display = 'flex';
+      document.getElementById('altNameInput').focus();
+      return;
+    }
+  }
+}
+
+function closeAltModal() {
+  document.getElementById('addAltModal').style.display = 'none';
+  modalToolId = null;
+}
+
+function saveCustomAlt() {
+  var altName = document.getElementById('altNameInput').value.trim();
+  if (!altName) {
+    alert('Please enter an alternative name');
+    return;
+  }
+  if (!modalToolId) return;
+  
+  if (!customAlts[modalToolId]) {
+    customAlts[modalToolId] = [];
+  }
+  if (customAlts[modalToolId].indexOf(altName) === -1) {
+    customAlts[modalToolId].push(altName);
+  }
+  
+  closeAltModal();
+  renderTools();
+  saveState();
+}
+
+function deleteCustomAlt(toolId, altIndex) {
+  if (customAlts[toolId] && customAlts[toolId][altIndex]) {
+    customAlts[toolId].splice(altIndex, 1);
+    if (customAlts[toolId].length === 0) {
+      delete customAlts[toolId];
+    }
+    renderTools();
+    saveState();
+  }
+}
+
 // ---------------------------------------------------------------------------
 
 function renderTools() {
@@ -587,6 +661,8 @@ function renderTools() {
     var saving = t.old - t.nw;
     var sel = selectedTools[t.id] ? true : false;
     var altHtml = '';
+    
+    // built-in alternatives
     for (var a = 0; a < t.alts.length; a++) {
       var alt = t.alts[a];
       var link = ALT_LINKS[alt];
@@ -596,6 +672,18 @@ function renderTools() {
         altHtml += '<span class="alt-tag">' + alt + '</span>';
       }
     }
+    
+    // custom alternatives
+    if (customAlts[t.id]) {
+      for (var c = 0; c < customAlts[t.id].length; c++) {
+        var customAlt = customAlts[t.id][c];
+        altHtml += '<span class="alt-tag" style="border:1px solid var(--gold);color:var(--gold-light);position:relative;padding-right:18px;">' + customAlt + '<span style="position:absolute;right:4px;cursor:pointer;color:var(--gold);font-weight:bold" onclick="deleteCustomAlt(' + t.id + ',' + c + ')" title="Delete">×</span></span>';
+      }
+    }
+    
+    // button to add custom alternative
+    altHtml += '<button style="font-size:.65rem;background:var(--border);color:var(--text);padding:2px 8px;border:1px solid var(--border);border-radius:2px;cursor:pointer;display:inline-block" onclick="openAltModal(' + t.id + ')">+ Add Alt</button>';
+    
     html += '<div class="tool-card ' + (sel ? 'selected' : '') + '">';
     html += '<div>';
     html += '<div class="tool-cat">' + t.cat.toUpperCase() + '</div>';
@@ -767,7 +855,9 @@ function renderCalc() {
   var html = '';
   for (var i = 0; i < CALC_CATS.length; i++) {
     var c = CALC_CATS[i];
-    html += '<div class="calc-row"><div class="calc-label">' + c.label + '</div><input class="num-inp" type="number" id="cc-' + i + '" value="' + c.curr + '" oninput="calcTotal()"><input class="num-inp" type="number" id="cp-' + i + '" value="' + c.pw + '" oninput="calcTotal()"></div>';
+    var currVal = calcValues['cc-' + i] !== undefined ? calcValues['cc-' + i] : c.curr;
+    var pwVal = calcValues['cp-' + i] !== undefined ? calcValues['cp-' + i] : c.pw;
+    html += '<div class="calc-row"><div class="calc-label">' + c.label + '</div><input class="num-inp" type="number" id="cc-' + i + '" value="' + currVal + '" oninput="calcTotal()"><input class="num-inp" type="number" id="cp-' + i + '" value="' + pwVal + '" oninput="calcTotal()"></div>';
   }
   document.getElementById('calcRows').innerHTML = html;
   calcTotal();
@@ -778,9 +868,12 @@ function calcTotal() {
   for (var i = 0; i < CALC_CATS.length; i++) {
     var curr = parseFloat(document.getElementById('cc-' + i).value) || 0;
     var pw = parseFloat(document.getElementById('cp-' + i).value) || 0;
+    calcValues['cc-' + i] = curr;
+    calcValues['cp-' + i] = pw;
     total += Math.max(0, curr - pw);
   }
   document.getElementById('calcTotal').textContent = '£' + (total * 12).toLocaleString();
+  saveState();
 }
 
 function renderSummary() {
