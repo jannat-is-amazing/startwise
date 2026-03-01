@@ -133,7 +133,32 @@ header{border-bottom:1px solid var(--border);padding:20px 40px;display:flex;just
 <header>
   <div class="logo">Start<span>Wise</span></div>
   <div class="badge">UK Startup Cost Minimiser</div>
+  <button id="logoutBtn" style="display:none;background:none;border:none;color:var(--gold);cursor:pointer;font-size:.8rem" onclick="logout()">Logout</button>
 </header>
+
+<div id="loginContainer" style="position:fixed;top:0;left:0;width:100%;height:100%;background:var(--bg);display:flex;align-items:center;justify-content:center;z-index:9999;overflow:hidden">
+  <div style="background:var(--card);border:1px solid var(--border);border-radius:4px;padding:48px;max-width:400px;width:90%;margin:auto auto;text-align:center">
+    <div style="text-align:center;margin-bottom:32px">
+      <div style="font-family:'Playfair Display',serif;font-size:2.2rem;font-weight:900;color:var(--gold);margin-bottom:8px">StartWise</div>
+      <div style="font-size:.7rem;letter-spacing:.15em;text-transform:uppercase;color:var(--muted)">Login or Sign up</div>
+    </div>
+    <div style="margin-bottom:24px">
+      <label style="font-size:.65rem;text-transform:uppercase;letter-spacing:.1em;color:var(--muted);display:block;margin-bottom:6px">Username</label>
+      <input id="username" class="inp-field" placeholder="Enter username" style="margin-bottom:0">
+    </div>
+    <div style="margin-bottom:28px">
+      <label style="font-size:.65rem;text-transform:uppercase;letter-spacing:.1em;color:var(--muted);display:block;margin-bottom:6px">Password</label>
+      <input id="password" class="inp-field" type="password" placeholder="Enter password" style="margin-bottom:0">
+    </div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:16px">
+      <button class="btn-primary" onclick="login()">Login</button>
+      <button class="btn-primary" style="background:var(--border);color:var(--text)" onclick="signup()">Sign up</button>
+    </div>
+    <div id="authMsg" style="color:var(--red);font-size:.7rem;text-align:center;min-height:16px"></div>
+  </div>
+</div>
+
+<div id="app" style="display:none">
 
 <div class="hero">
   <div class="hero-eye">// Built for UK founders</div>
@@ -481,6 +506,79 @@ var selectedLegal = {};
 var checkDone = {};
 var currentCat = 'all';
 
+// --- persistence helpers --------------------------------------------------
+function loadState() {
+  fetch('/state')
+    .then(function(resp) { return resp.json(); })
+    .then(function(data) {
+      if (data.selectedTools) selectedTools = data.selectedTools;
+      if (data.selectedLegal) selectedLegal = data.selectedLegal;
+      if (data.checkDone) checkDone = data.checkDone;
+      // re-render after applying state
+      renderTools();
+      renderLegal();
+      updateSavings();
+    })
+    .catch(function(err){ console.error('error loading state', err); });
+}
+
+function saveState() {
+  var payload = { selectedTools: selectedTools, selectedLegal: selectedLegal, checkDone: checkDone };
+  fetch('/state', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(payload)
+  }).catch(function(err){ console.error('error saving state', err); });
+}
+
+// --- authentication helpers ---------------------------------------------
+function checkAuth() {
+  fetch('/me').then(r=>r.json()).then(function(data){
+    if (data.username) {
+      document.getElementById('logoutBtn').style.display = 'inline-block';
+      document.getElementById('loginContainer').style.display = 'none';
+      document.getElementById('app').style.display = 'block';
+      initApp();
+    } else {
+      document.getElementById('loginContainer').style.display = 'block';
+    }
+  });
+}
+
+function initApp() {
+  renderGrants();
+  renderCalc();
+  loadState();
+}
+
+function login() {
+  var u = document.getElementById('username').value;
+  var p = document.getElementById('password').value;
+  fetch('/login', {method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({username:u,password:p})})
+    .then(r=>r.json()).then(function(res){
+      if (res.ok) checkAuth();
+      else document.getElementById('authMsg').textContent = res.error || 'login failed';
+    }).catch(function(){document.getElementById('authMsg').textContent='network error';});
+}
+
+function signup() {
+  var u = document.getElementById('username').value;
+  var p = document.getElementById('password').value;
+  fetch('/signup', {method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({username:u,password:p})})
+    .then(r=>r.json()).then(function(res){
+      if (res.ok) checkAuth();
+      else document.getElementById('authMsg').textContent = res.error || 'signup failed';
+    }).catch(function(){document.getElementById('authMsg').textContent='network error';});
+}
+
+function logout() {
+  fetch('/logout').then(()=>location.reload());
+}
+
+// ---------------------------------------------------------------------------
+
+// ---------------------------------------------------------------------------
+
 function renderTools() {
   var filtered = currentCat === 'all' ? TOOLS : TOOLS.filter(function(t){ return t.cat === currentCat; });
   var html = '';
@@ -519,6 +617,7 @@ function toggleTool(id) {
   selectedTools[id] = !selectedTools[id];
   renderTools();
   updateSavings();
+  saveState();
 }
 
 function filterCat(cat, btn) {
@@ -643,11 +742,13 @@ function renderLegal() {
 function toggleLegal(id) {
   selectedLegal[id] = !selectedLegal[id];
   renderLegal();
+  saveState();
 }
 
 function toggleCheck(i) {
   checkDone[i] = !checkDone[i];
   renderLegal();
+  saveState();
 }
 
 function updateLegalSaving() {
@@ -770,10 +871,9 @@ function switchTab(tab, btn) {
   if (tab === 'summary') renderSummary();
 }
 
-renderTools();
-renderGrants();
-renderLegal();
-renderCalc();
+// perform authentication check before showing the app
+checkAuth();
 </script>
+</div> <!-- end #app -->
 </body>
 </html>
